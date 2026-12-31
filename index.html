@@ -5,7 +5,7 @@
 <title>台灣暗棋 · Taiwan Banqi</title>
 <style>
 *{box-sizing:border-box}
-:root{--paper:#f6f1e5;--ink:#213d3b;--accent:#ae4030;--line:#70644347;--serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif}
+:root{--wood:#e5b978;--paper:#f6f1e5;--ink:#213d3b;--accent:#ae4030;--line:#70644347;--serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,sans-serif;min-height:100svh}
 body.sakura{--paper:#fff2ef;--ink:#413866;--accent:#b53469;--line:#93618355}
 body.space{--paper:#111936;--ink:#ddf5ff;--accent:#ff99c6;--line:#8ccaff66;color-scheme:dark}
@@ -55,6 +55,8 @@ small{display:block;font-size:14px;margin-top:3px}
 #board{display:grid;grid-template-columns:repeat(8,1fr);padding:2.1%;border-radius:1.6cqw;
  background:repeating-linear-gradient(2deg,#fff1d319 0 1px,transparent 2px 5px,#65270008 6px 7px,transparent 8px 11px),linear-gradient(120deg,#fff6dc44,transparent 45%,#83441624),var(--wood);
  box-shadow:inset 0 0 0 2px #613616aa,inset 0 0 0 5px #fff1bc55,inset 0 0 16px #57280a88,0 5px #75472d,0 8px 2px #432412,0 19px 30px -9px #3223177a}
+#board:empty{aspect-ratio:1/.521}
+.player :is(b,small):empty:before{content:"\200b"}
 #board:before,#board:after{content:"";position:absolute;inset:2.1cqw;border:2px solid #553116bd;pointer-events:none}
 #board:after{inset:1.6cqw;border-width:1px}
 .cell{aspect-ratio:1;position:relative;border:.6px solid #53301166;min-width:0;outline-offset:-3px}
@@ -97,6 +99,7 @@ input{width:64px;height:36px;padding:2px;background:none;border:1px solid var(--
  h1{font-size:22px}.english{font-size:7px}.seal{width:34px;height:36px}.brand{gap:8px}
  main{width:min(95vw,calc((100svh - 208px)*.51));min-width:min(95vw,224px);margin:8px auto}
  #board{grid-template-columns:repeat(4,1fr);padding:3%;border-radius:3cqw}
+ #board:empty{aspect-ratio:1/1.94}
  #board:before{inset:3cqw}#board:after{inset:2cqw}
  .face{font-size:10cqw}.piece{width:85%}
  .status,footer{width:min(95vw,480px);position:relative;left:50%;transform:translateX(-50%)}
@@ -322,7 +325,24 @@ function landscape(){
   ctx.restore();
  }
  if(pink)for(let i=0;i<85;i++)oval(rand()*w,rand()*h,6,"#ff85ae9c",2.7,rand()*5);
- else for(let i=0;i<w*h/11;i++)oval(rand()*w,rand()*h,.65,"#74593619");
+ else{
+  // Tile the paper grain: drawing every speck would block large screens.
+  const tile=document.createElement("canvas"),g=tile.getContext("2d"),size=256;
+  tile.width=tile.height=Math.round(size*d);g.scale(tile.width/size,tile.width/size);
+  g.fillStyle="#74593619";
+  for(let i=0;i<size*size/11;i++){
+   g.beginPath();g.arc(rand()*size,rand()*size,.65,0,Math.PI*2);g.fill();
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=ctx.createPattern(tile,"repeat");ctx.fillRect(0,0,canvas.width,canvas.height);
+ }
+}
+let sceneQueued=false;
+// Wait until the board has painted, and merge bursts of resize events.
+function queueLandscape(){
+ if(sceneQueued)return;
+ sceneQueued=true;
+ requestAnimationFrame(()=>setTimeout(()=>{sceneQueued=false;landscape()}));
 }
 const themeButtons=["ink","pink","space"];
 function appearance(p){
@@ -332,7 +352,7 @@ function appearance(p){
   $(key).value=p[key];document.body.style.setProperty("--"+key,p[key]);
  }
  themeButtons.forEach((id,i)=>$(id).setAttribute("aria-pressed",i===p.theme));
- landscape();
+ queueLandscape();
 }
 let draft;
 $("prefsBtn").onclick=()=>{draft={...prefs};$("prefs").showModal()};
@@ -546,7 +566,7 @@ $("reset").onclick=()=>{$("confirmGame").close();start(pendingMode)};
 $("review").onclick=()=>$("result").close();
 $("next").onclick=()=>{$("result").close();start(solo)};
 portrait.onchange=render;
-window.onresize=landscape;
+window.onresize=queueLandscape;
 appearance(prefs);soundIcon();start(true);
 </script>
 </body>
