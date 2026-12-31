@@ -1,2 +1,24 @@
-# game-chinese-chess
-No installation, network connection, server or build step is required. To share the game, copy just this file. If downloading from a code hosting site, save the raw HTML first. The interface is in Traditional Chinese.
+# 台灣暗棋 · game-chinese-chess
+
+[English](README.en.md)
+
+**用瀏覽器開啟 [index.html](index.html) 就能玩。** 不必安裝、不用網路，也不用啟動伺服器。分享遊戲只要複製這一個檔案。若從程式碼網站下載，請先把原始 HTML 存到裝置，再用瀏覽器開啟，不要使用程式碼預覽頁。
+
+## 開一局
+
+1. 選「單人」對戰初學、普通或高手 AI，或選「雙人」在同一台裝置輪流下棋。單人由你先手。
+2. 點任一暗棋，第一枚翻出的顏色就是先手的陣營。每手翻一枚棋，或點己方明棋，再點標示的格子移動或吃棋。
+3. 一般棋子上下左右走一格，大吃小，同級可互吃。兵卒能吃將帥，將帥不能吃兵卒。炮／包吃棋須直線隔一子，不能打暗棋。按「玩法」查看完整順序。
+4. 吃光對手或讓對手無棋可走就贏。連續 60 手沒有翻棋或吃棋則和局。
+
+**悔棋**：雙人每次退一手；單人退回你上次行動前，連 AI 的回應一起撤銷。AI 思考中也能按。可連續悔棋，結算後先選「查看棋盤」即可悔棋。新局不保留舊紀錄。
+
+## 個人化
+
+右上角「設定」可選水墨山林、櫻花動漫或星際宇宙。先選主題，再調棋盤、棋背和紅黑方棋字顏色，按「儲存設定」。喇叭按鈕切換音效。黑方另有虛線內圈。
+
+請用同一瀏覽器、同一設定檔及原檔案位置重開。偏好存在瀏覽器本機，不會寫回 HTML，也不會保存棋局。無痕模式、清除資料、移動檔案或瀏覽器限制 `file://` 儲存，都可能使偏好無法保留。手機需使用能執行本機 HTML 的瀏覽器，而非檔案預覽器。
+
+## 開發文件
+
+[規劃](docs/plan.md) · [設計與規則分析](docs/design.md) · [AI 與 Skills](docs/ai.md) · [端對端驗證](docs/e2e.md)
